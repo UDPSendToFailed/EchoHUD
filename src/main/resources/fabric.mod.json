@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "echohud",
+	"version": "${version}",
+	"name": "EchoHUD",
+	"description": "Directional sound indicators around your crosshair in real time.",
+	"authors": [
+		"UDPSendToFailed"
+	],
+	"license": "MIT",
+	"icon": "assets/echohud/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.udpsendtofailed.echohud.EchoHudClient"
+		],
+		"modmenu": [
+			"com.udpsendtofailed.echohud.ModMenuIntegration"
+		]
+	},
+	"mixins": [
+		{
+			"config": "echohud.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*",
+		"cloth-config": "*"
+	}
+}
