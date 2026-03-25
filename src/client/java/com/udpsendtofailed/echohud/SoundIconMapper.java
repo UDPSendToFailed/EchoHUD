@@ -1,7 +1,7 @@
 package com.udpsendtofailed.echohud;
 
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.Identifier;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.resources.Identifier;
 
 public final class SoundIconMapper {
 
@@ -9,7 +9,7 @@ public final class SoundIconMapper {
 
     private SoundIconMapper() {}
 
-    public static SoundInfo resolve(Identifier soundId, SoundCategory category) {
+    public static SoundInfo resolve(Identifier soundId, SoundSource category) {
         String path = soundId.getPath();
 
         SoundType type = fromCategory(category);
@@ -26,14 +26,14 @@ public final class SoundIconMapper {
         return new SoundInfo(type, label);
     }
 
-    public static boolean shouldTrack(SoundCategory category) {
+    public static boolean shouldTrack(SoundSource category) {
         return switch (category) {
             case MASTER, MUSIC, RECORDS, VOICE -> false;
             default -> true;
         };
     }
 
-    private static SoundType fromCategory(SoundCategory category) {
+    private static SoundType fromCategory(SoundSource category) {
         return switch (category) {
             case HOSTILE -> SoundType.HOSTILE;
             case PLAYERS -> SoundType.PLAYER;
@@ -45,7 +45,7 @@ public final class SoundIconMapper {
         };
     }
 
-    private static String extractLabel(String path, SoundCategory category) {
+    private static String extractLabel(String path, SoundSource category) {
         // Parse entity name from paths like "entity.zombie.ambient"
         if (path.startsWith("entity.")) {
             String[] parts = path.split("\\.");

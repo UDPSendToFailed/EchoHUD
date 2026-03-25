@@ -46,11 +46,17 @@
 	"echohud.config.maxDistance.tooltip": "Sounds farther than this (in blocks) are ignored.",
 
 	"echohud.config.showHostile": "Hostile Mobs",
+	"echohud.config.showHostile.tooltip": "Show indicators for hostile mob sounds (zombies, skeletons, etc.)",
 	"echohud.config.showPassive": "Passive Mobs",
+	"echohud.config.showPassive.tooltip": "Show indicators for passive mob sounds (cows, chickens, etc.)",
 	"echohud.config.showPlayers": "Players",
+	"echohud.config.showPlayers.tooltip": "Show indicators for other player sounds (footsteps, attacks, etc.)",
 	"echohud.config.showBlocks": "Blocks",
+	"echohud.config.showBlocks.tooltip": "Show indicators for block interaction sounds (doors, chests, etc.)",
 	"echohud.config.showWeather": "Weather",
+	"echohud.config.showWeather.tooltip": "Show indicators for weather sounds (rain, thunder, etc.)",
 	"echohud.config.showAmbient": "Ambient",
+	"echohud.config.showAmbient.tooltip": "Show indicators for ambient/environmental sounds.",
 
 	"echohud.config.colorHostile": "Hostile",
 	"echohud.config.colorHostile.tooltip": "Color for hostile mob sounds (zombies, skeletons, etc.)",
@@ -65,5 +71,7 @@
 	"echohud.config.colorAmbient": "Ambient",
 	"echohud.config.colorAmbient.tooltip": "Color for ambient/environmental sounds.",
 	"echohud.config.colorExplosion": "Explosion",
-	"echohud.config.colorExplosion.tooltip": "Color for explosion sounds (TNT, creepers, etc.)"
+	"echohud.config.colorExplosion.tooltip": "Color for explosion sounds (TNT, creepers, etc.)",
+
+	"echohud.config.color.title": "Color Picker"
 }

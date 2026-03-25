@@ -1,9 +1,9 @@
 package com.udpsendtofailed.echohud;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.RenderTickCounter;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
 
@@ -14,18 +14,18 @@ public final class HudRenderer {
 
     private HudRenderer() {}
 
-    public static void render(DrawContext context, RenderTickCounter tickCounter) {
+    public static void render(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
         if (!EchoHudConfig.enabled) return;
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null || client.options.hudHidden) return;
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.options.hideGui) return;
 
         List<SoundIndicator> indicators = SoundTracker.getIndicators();
         if (indicators.isEmpty()) return;
 
-        PlayerEntity player = client.player;
-        float centerX = context.getScaledWindowWidth() / 2f;
-        float centerY = context.getScaledWindowHeight() / 2f;
+        Player player = client.player;
+        float centerX = context.guiWidth() / 2f;
+        float centerY = context.guiHeight() / 2f;
         float ringRadius = EchoHudConfig.ringRadius;
 
         drawRing(context, centerX, centerY, ringRadius);
@@ -35,7 +35,7 @@ public final class HudRenderer {
         }
     }
 
-    private static void drawRing(DrawContext ctx, float cx, float cy, float radius) {
+    private static void drawRing(GuiGraphicsExtractor ctx, float cx, float cy, float radius) {
         for (int i = 0; i < RING_SEGMENTS; i++) {
             if (i % 2 != 0) continue;
             float angle = (float) (2 * Math.PI * i / RING_SEGMENTS);
@@ -45,13 +45,13 @@ public final class HudRenderer {
         }
     }
 
-    private static void renderIndicator(DrawContext ctx, SoundIndicator ind,
-                                         PlayerEntity player, float cx, float cy,
+    private static void renderIndicator(GuiGraphicsExtractor ctx, SoundIndicator ind,
+                                         Player player, float cx, float cy,
                                          float radius) {
         double dx = ind.x - player.getX();
         double dz = ind.z - player.getZ();
 
-        float relAngle = (float) (Math.atan2(-dx, dz) - Math.toRadians(player.getYaw()));
+        float relAngle = (float) (Math.atan2(-dx, dz) - Math.toRadians(player.getYRot()));
 
         float opacity = ind.getOpacity() * EchoHudConfig.hudOpacity;
         if (opacity < 0.02f) return;
@@ -109,7 +109,7 @@ public final class HudRenderer {
      * tangent: offset along the ring (positive = clockwise)
      * outward: offset from ring surface (positive = away from center)
      */
-    private static void fillAt(DrawContext ctx, float cx, float cy,
+    private static void fillAt(GuiGraphicsExtractor ctx, float cx, float cy,
                                float sinA, float cosA, float ringR,
                                float tang, float outw, int size, int color) {
         if (((color >> 24) & 0xFF) < 2 || size < 1) return;
@@ -133,7 +133,7 @@ public final class HudRenderer {
 
     // ===== Trail: fading dots inward from the ring =====
 
-    private static void drawTrail(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawTrail(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                    float sinA, float cosA, int alpha, int rgb, float scale) {
         int length = EchoHudConfig.trailLength;
         for (int i = 1; i <= length; i++) {
@@ -148,7 +148,7 @@ public final class HudRenderer {
 
     // ===== Glow: layered soft halo behind the indicator =====
 
-    private static void drawGlow(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawGlow(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                   float sinA, float cosA, int alpha, int rgb, float scale) {
         float intensity = EchoHudConfig.glowIntensity;
         // Outer halo
@@ -173,7 +173,7 @@ public final class HudRenderer {
 
     // ===== ARROW: Filled triangle arrowhead pointing outward =====
 
-    private static void drawArrow(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawArrow(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                    float sinA, float cosA, int alpha, int rgb, float scale) {
         int color = rgba(alpha, rgb);
         int bright = rgba(Math.min(alpha + 50, 255), brighten(rgb, 80));
@@ -218,7 +218,7 @@ public final class HudRenderer {
 
     // ===== CHEVRON: V-shape with two arms meeting at an outward apex =====
 
-    private static void drawChevron(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawChevron(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                      float sinA, float cosA, int alpha, int rgb, float scale) {
         int color = rgba(alpha, rgb);
         int bright = rgba(Math.min(alpha + 50, 255), brighten(rgb, 80));
@@ -255,7 +255,7 @@ public final class HudRenderer {
 
     // ===== DIAMOND: Filled rhombus centered on ring =====
 
-    private static void drawDiamond(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawDiamond(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                      float sinA, float cosA, int alpha, int rgb, float scale) {
         int color = rgba(alpha, rgb);
         int bright = rgba(Math.min(alpha + 50, 255), brighten(rgb, 80));
@@ -290,7 +290,7 @@ public final class HudRenderer {
 
     // ===== DOT: Soft circular dot with a small outward directional tick =====
 
-    private static void drawDot(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawDot(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                  float sinA, float cosA, int alpha, int rgb, float scale) {
         int color = rgba(alpha, rgb);
         int bright = rgba(Math.min(alpha + 50, 255), brighten(rgb, 80));
@@ -309,7 +309,7 @@ public final class HudRenderer {
 
     // ===== ARC: Tapered arc segment along the ring =====
 
-    private static void drawArc(DrawContext ctx, float cx, float cy, float radius,
+    private static void drawArc(GuiGraphicsExtractor ctx, float cx, float cy, float radius,
                                  float relAngle, int alpha, int rgb, float scale) {
         float arcSpan = 0.28f;
         int steps = Math.max(5, Math.round(9 * scale));

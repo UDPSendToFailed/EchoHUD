@@ -1,8 +1,8 @@
 package com.udpsendtofailed.echohud;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.sound.SoundInstance;
-import net.minecraft.sound.SoundCategory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.sounds.SoundSource;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -18,14 +18,14 @@ public final class SoundTracker {
         try {
             if (!EchoHudConfig.enabled) return;
 
-            MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null || client.world == null) return;
+            Minecraft client = Minecraft.getInstance();
+            if (client.player == null || client.level == null) return;
 
-            SoundCategory category = sound.getCategory();
+            SoundSource category = sound.getSource();
             if (!SoundIconMapper.shouldTrack(category)) return;
 
             // Skip non-positional sounds
-            if (sound.getAttenuationType() == SoundInstance.AttenuationType.NONE) return;
+            if (sound.getAttenuation() == SoundInstance.Attenuation.NONE) return;
 
             double sx = sound.getX();
             double sy = sound.getY();
@@ -41,7 +41,7 @@ public final class SoundTracker {
             if (distance < EchoHudConfig.minSoundDistance) return;
             if (distance > EchoHudConfig.maxSoundDistance) return;
 
-            SoundIconMapper.SoundInfo info = SoundIconMapper.resolve(sound.getId(), category);
+            SoundIconMapper.SoundInfo info = SoundIconMapper.resolve(sound.getIdentifier(), category);
 
             // Filter by config toggles
             if (!EchoHudConfig.shouldShow(info.type())) return;
