@@ -1,5 +1,6 @@
 package com.udpsendtofailed.echohud.config;
 
+import com.udpsendtofailed.echohud.AnchorMode;
 import com.udpsendtofailed.echohud.EchoHudConfig;
 import com.udpsendtofailed.echohud.IndicatorStyle;
 import net.minecraft.client.Minecraft;
@@ -79,6 +80,11 @@ public final class ConfigScreen extends Screen {
         list.addEntry(new SectionEntry(Component.translatable("echohud.config.sub.general")));
         list.addEntry(boolEntry("echohud.config.enabled",
                 () -> EchoHudConfig.enabled, v -> EchoHudConfig.enabled = v));
+        list.addEntry(boolEntry("echohud.config.showRing",
+                () -> EchoHudConfig.showRing, v -> EchoHudConfig.showRing = v));
+        list.addEntry(enumEntry("echohud.config.anchorMode", AnchorMode.values(),
+                a -> Component.translatable("echohud.config.anchor." + a.name().toLowerCase()),
+                () -> EchoHudConfig.anchorMode, v -> EchoHudConfig.anchorMode = v));
         list.addEntry(floatSlider("echohud.config.ringRadius",
                 20f, 200f, () -> EchoHudConfig.ringRadius, v -> EchoHudConfig.ringRadius = v));
         list.addEntry(floatSlider("echohud.config.hudOpacity",

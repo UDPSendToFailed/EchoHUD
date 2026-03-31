@@ -13,6 +13,12 @@
 
 	"echohud.config.enabled": "Enabled",
 	"echohud.config.enabled.tooltip": "Toggle the entire EchoHUD overlay on or off.",
+	"echohud.config.showRing": "Show Ring",
+	"echohud.config.showRing.tooltip": "Show the dotted guide ring around the crosshair. Disable to reduce visual clutter.",
+	"echohud.config.anchorMode": "Indicator Anchor",
+	"echohud.config.anchorMode.tooltip": "Where indicators are positioned. Ring: orbit crosshair at a fixed radius. Edge: pinned to screen edges.",
+	"echohud.config.anchor.ring": "Ring",
+	"echohud.config.anchor.edge": "Screen Edge",
 	"echohud.config.ringRadius": "Ring Radius",
 	"echohud.config.ringRadius.tooltip": "Distance in pixels from the crosshair to the indicator ring.",
 	"echohud.config.hudOpacity": "HUD Opacity",
@@ -73,5 +79,7 @@
 	"echohud.config.colorExplosion": "Explosion",
 	"echohud.config.colorExplosion.tooltip": "Color for explosion sounds (TNT, creepers, etc.)",
 
-	"echohud.config.color.title": "Color Picker"
+	"echohud.config.color.title": "Color Picker",
+
+	"key.echohud.toggle": "Toggle EchoHUD"
 }

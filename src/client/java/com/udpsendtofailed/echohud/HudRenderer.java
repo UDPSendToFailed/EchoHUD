@@ -1,9 +1,10 @@
 package com.udpsendtofailed.echohud;
 
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.DeltaTracker;
-import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -23,15 +24,22 @@ public final class HudRenderer {
         List<SoundIndicator> indicators = SoundTracker.getIndicators();
         if (indicators.isEmpty()) return;
 
-        Player player = client.player;
         float centerX = context.guiWidth() / 2f;
         float centerY = context.guiHeight() / 2f;
         float ringRadius = EchoHudConfig.ringRadius;
 
-        drawRing(context, centerX, centerY, ringRadius);
+        // Camera is already fully interpolated to the current partial tick —
+        // both position and yaw match exactly what the player sees on screen.
+        Camera camera = client.gameRenderer.getMainCamera();
+        Vec3 camPos = camera.position();
+        float cameraYaw = camera.yaw();
+
+        if (EchoHudConfig.showRing) {
+            drawRing(context, centerX, centerY, ringRadius);
+        }
 
         for (SoundIndicator indicator : indicators) {
-            renderIndicator(context, indicator, player, centerX, centerY, ringRadius);
+            renderIndicator(context, indicator, camPos, centerX, centerY, ringRadius, cameraYaw);
         }
     }
 
@@ -46,12 +54,16 @@ public final class HudRenderer {
     }
 
     private static void renderIndicator(GuiGraphicsExtractor ctx, SoundIndicator ind,
-                                         Player player, float cx, float cy,
-                                         float radius) {
-        double dx = ind.x - player.getX();
-        double dz = ind.z - player.getZ();
+                                         Vec3 camPos, float cx, float cy,
+                                         float radius, float cameraYaw) {
+        // Use interpolated camera position for smooth movement between ticks
+        double dx = ind.x - camPos.x;
+        double dz = ind.z - camPos.z;
 
-        float relAngle = (float) (Math.atan2(-dx, dz) - Math.toRadians(player.getYRot()));
+        // World angle in Minecraft yaw convention (0=South/+Z, increases clockwise)
+        float worldAngle = (float) Math.atan2(-dx, dz);
+        // Subtract interpolated camera yaw for screen-relative direction
+        float relAngle = worldAngle - (float) Math.toRadians(cameraYaw);
 
         float opacity = ind.getOpacity() * EchoHudConfig.hudOpacity;
         if (opacity < 0.02f) return;
@@ -82,23 +94,42 @@ public final class HudRenderer {
         float sinA = (float) Math.sin(relAngle);
         float cosA = (float) Math.cos(relAngle);
 
+        // Compute effective radius: ring mode uses config value, edge mode projects to screen border
+        float effectiveRadius;
+        if (EchoHudConfig.anchorMode == AnchorMode.EDGE) {
+            float padding = 15f + EchoHudConfig.indicatorSize * 8f;
+            float halfW = Math.max(1f, cx - padding);
+            float halfH = Math.max(1f, cy - padding);
+            float absSin = Math.abs(sinA);
+            float absCos = Math.abs(cosA);
+            if (absSin < 0.001f) {
+                effectiveRadius = halfH / Math.max(absCos, 0.001f);
+            } else if (absCos < 0.001f) {
+                effectiveRadius = halfW / Math.max(absSin, 0.001f);
+            } else {
+                effectiveRadius = Math.min(halfW / absSin, halfH / absCos);
+            }
+        } else {
+            effectiveRadius = radius;
+        }
+
         // Trail (inward towards center)
         if (EchoHudConfig.trailLength > 0) {
-            drawTrail(ctx, cx, cy, radius, sinA, cosA, alpha, rgb, scale);
+            drawTrail(ctx, cx, cy, effectiveRadius, sinA, cosA, alpha, rgb, scale);
         }
 
         // Glow layers
         if (EchoHudConfig.glowIntensity > 0) {
-            drawGlow(ctx, cx, cy, radius, sinA, cosA, alpha, rgb, scale);
+            drawGlow(ctx, cx, cy, effectiveRadius, sinA, cosA, alpha, rgb, scale);
         }
 
         // Main indicator shape
         switch (EchoHudConfig.indicatorStyle) {
-            case ARROW   -> drawArrow(ctx, cx, cy, radius, sinA, cosA, alpha, rgb, scale);
-            case CHEVRON -> drawChevron(ctx, cx, cy, radius, sinA, cosA, alpha, rgb, scale);
-            case DIAMOND -> drawDiamond(ctx, cx, cy, radius, sinA, cosA, alpha, rgb, scale);
-            case DOT     -> drawDot(ctx, cx, cy, radius, sinA, cosA, alpha, rgb, scale);
-            case ARC     -> drawArc(ctx, cx, cy, radius, relAngle, alpha, rgb, scale);
+            case ARROW   -> drawArrow(ctx, cx, cy, effectiveRadius, sinA, cosA, alpha, rgb, scale);
+            case CHEVRON -> drawChevron(ctx, cx, cy, effectiveRadius, sinA, cosA, alpha, rgb, scale);
+            case DIAMOND -> drawDiamond(ctx, cx, cy, effectiveRadius, sinA, cosA, alpha, rgb, scale);
+            case DOT     -> drawDot(ctx, cx, cy, effectiveRadius, sinA, cosA, alpha, rgb, scale);
+            case ARC     -> drawArc(ctx, cx, cy, effectiveRadius, relAngle, alpha, rgb, scale);
         }
     }
 

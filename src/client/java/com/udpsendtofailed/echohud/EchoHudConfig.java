@@ -16,6 +16,8 @@ public final class EchoHudConfig {
 
     // HUD
     public static boolean enabled = true;
+    public static boolean showRing = true;
+    public static AnchorMode anchorMode = AnchorMode.RING;
     public static float ringRadius = 65f;
     public static float hudOpacity = 0.85f;
     public static int indicatorLifetimeTicks = 40;
@@ -90,6 +92,8 @@ public final class EchoHudConfig {
     @SuppressWarnings("unused")
     private static class ConfigData {
         boolean enabled = EchoHudConfig.enabled;
+        boolean showRing = EchoHudConfig.showRing;
+        AnchorMode anchorMode = EchoHudConfig.anchorMode;
         float ringRadius = EchoHudConfig.ringRadius;
         float hudOpacity = EchoHudConfig.hudOpacity;
         int indicatorLifetimeTicks = EchoHudConfig.indicatorLifetimeTicks;
@@ -117,6 +121,8 @@ public final class EchoHudConfig {
 
         void apply() {
             EchoHudConfig.enabled = this.enabled;
+            EchoHudConfig.showRing = this.showRing;
+            EchoHudConfig.anchorMode = this.anchorMode != null ? this.anchorMode : AnchorMode.RING;
             EchoHudConfig.ringRadius = this.ringRadius;
             EchoHudConfig.hudOpacity = this.hudOpacity;
             EchoHudConfig.indicatorLifetimeTicks = this.indicatorLifetimeTicks;
